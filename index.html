@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7c3aed" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Truth or Dare" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Truth or Dare V2</title>
+  <style>
+    :root {
+      --bg1: #120b2e;
+      --bg2: #26104e;
+      --card: rgba(255,255,255,0.12);
+      --card-border: rgba(255,255,255,0.16);
+      --text: #ffffff;
+      --muted: #d8cdf8;
+      --accent: #a855f7;
+      --accent2: #ec4899;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --orange: #f97316;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --shadow: 0 16px 40px rgba(0,0,0,0.28);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(236,72,153,0.28), transparent 30%),
+        radial-gradient(circle at top right, rgba(59,130,246,0.22), transparent 28%),
+        linear-gradient(160deg, var(--bg1), var(--bg2) 60%, #180726);
+    }
+
+    body { padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 24px; }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-top: 12px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 8px 8px 2px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: 0.3px;
+    }
+
+    .hero p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .hidden { display: none !important; }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .subtle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.35;
+    }
+
+    .players-container {
+      display: grid;
+      gap: 10px;
+    }
+
+    .player-row {
+      display: grid;
+      grid-template-columns: 1fr 86px 52px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input, select, button {
+      border: none;
+      border-radius: 16px;
+      font-size: 16px;
+      padding: 14px 14px;
+      width: 100%;
+      outline: none;
+    }
+
+    input, select {
+      background: rgba(255,255,255,0.9);
+      color: #1f163d;
+    }
+
+    button {
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+      transition: transform 0.08s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.985);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+    }
+
+    .btn-add {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+    }
+
+    .btn-row {
+      display: grid;
+      gap: 10px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.14);
+      color: white;
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .current-player {
+      text-align: center;
+      padding: 6px 0 2px;
+    }
+
+    .spin-ring {
+      width: 138px;
+      height: 138px;
+      margin: 8px auto 14px;
+      border-radius: 50%;
+      border: 5px solid rgba(255,255,255,0.18);
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,0.22), rgba(255,255,255,0.06) 60%, transparent 62%),
+        radial-gradient(circle at center, rgba(168,85,247,0.4), rgba(236,72,153,0.15));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .spin-ring::after {
+      content: "";
+      width: 16px;
+      height: 16px;
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+      top: 8px;
+      left: calc(50% - 8px);
+      box-shadow: 0 0 0 6px rgba(255,255,255,0.12);
+    }
+
+    .spin-name {
+      font-size: 1.85rem;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.05;
+      padding: 0 10px;
+    }
+
+    .gender-pill {
+      display: inline-flex;
+      margin-top: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .prompt-buttons {
+      display: grid;
+      gap: 10px;
+    }
+
+    .truth { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .mild { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .medium { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .spicy { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .extra { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+
+    .prompt-card {
+      overflow: hidden;
+      transform-origin: center;
+      animation: popIn 0.22s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .prompt-type {
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    .prompt-text {
+      font-size: 1.35rem;
+      line-height: 1.32;
+      font-weight: 750;
+      margin-bottom: 14px;
+    }
+
+    .prompt-note {
+      color: var(--muted);
+      font-size: 0.92rem;
+      min-height: 1.2em;
+      margin-bottom: 14px;
+    }
+
+    .small-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding-bottom: 8px;
+    }
+
+    .players-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .player-chip {
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      font-size: 0.84rem;
+      color: white;
+    }
+
+    .toggle-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+    }
+
+    .toggle-label {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .switch {
+      position: relative;
+      width: 52px;
+      height: 30px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .switch input {
+      display: none;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+    }
+
+    .slider::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 22px;
+      height: 22px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.18s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+    }
+
+    .switch input:checked + .slider::after {
+      transform: translateX(22px);
+    }
+
+    @media (max-width: 420px) {
+      .player-row {
+        grid-template-columns: 1fr 74px 46px;
+      }
+      .prompt-text { font-size: 1.22rem; }
+      .spin-name { font-size: 1.55rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="hero">
+      <h1>Truth or Dare</h1>
+      <p>Party-ready web app • 2 to 8 players • save to Home Screen on iPhone</p>
+    </div>
+
+    <section id="setupScreen" class="card">
+      <div class="topline">
+        <h2 class="section-title">Set up your players</h2>
+        <span class="badge" id="playerCountBadge">2 / 8</span>
+      </div>
+
+      <div class="players-container" id="playersContainer"></div>
+
+      <div class="btn-row" style="margin-top: 12px;">
+        <button class="btn-add" type="button" onclick="addPlayer()">+ Add Player</button>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Use smart gender-aware dares</div>
+          <div class="subtle">Prompts can mention male or female players when possible.</div>
+        </div>
+        <label class="switch">
+          <input id="smartModeToggle" type="checkbox" checked onchange="saveSettings()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="btn-row" style="margin-top: 14px;">
+        <button class="btn-primary" type="button" onclick="startGame()">Start Game</button>
+      </div>
+
+      <div class="players-list" id="savedPlayersPreview"></div>
+    </section>
+
+    <section id="gameScreen" class="hidden">
+      <div class="card current-player">
+        <div class="subtle">Current player</div>
+        <div class="spin-ring">
+          <div>
+            <div id="currentPlayer" class="spin-name">Ready?</div>
+            <div id="currentGender" class="gender-pill">Tap Spin</div>
+          </div>
+        </div>
+        <div class="small-grid">
+          <button class="btn-secondary" onclick="spinNextPlayer()">Spin Player</button>
+          <button class="btn-secondary" onclick="backToSetup()">Edit Players</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="topline">
+          <h2 class="section-title" style="margin:0;">Choose a challenge</h2>
+          <span class="badge" id="modeBadge">Smart Mode On</span>
+        </div>
+
+        <div class="prompt-buttons">
+          <button class="truth" onclick="showPrompt('truth')">1. Truth</button>
+          <button class="mild" onclick="showPrompt('mild')">2. Mild Dare</button>
+          <button class="medium" onclick="showPrompt('medium')">3. Medium Dare</button>
+          <button class="spicy" onclick="showPrompt('spicy')">4. Spicy Dare</button>
+          <button class="extra" onclick="showPrompt('extra')">5. Extra Spicy</button>
+        </div>
+      </div>
+
+      <div id="promptCard" class="card prompt-card hidden">
+        <div id="promptType" class="prompt-type">Truth</div>
+        <div id="promptText" class="prompt-text"></div>
+        <div id="promptNote" class="prompt-note"></div>
+        <div class="small-grid">
+          <button class="btn-secondary" onclick="repeatCategory()">New Same Type</button>
+          <button class="btn-primary" onclick="spinNextPlayer()">Next Player</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="subtle">Players in this game</div>
+        <div id="playersChips" class="players-list"></div>
+        <div class="btn-row" style="margin-top: 12px;">
+          <button class="btn-danger" onclick="resetGame()">End Game</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">Tip: In Safari, tap Share → Add to Home Screen.</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "truth-dare-v2-settings";
+    const MAX_PLAYERS = 8;
+    const MIN_PLAYERS = 2;
+
+    const prompts = {
+      truth: [
+        { text: "What is something you pretend to like but actually don't?", target: "any" },
+        { text: "Who in the room would survive longest on a reality show, and why?", target: "any" },
+        { text: "What is your most harmless but weird habit?", target: "any" },
+        { text: "What is the most embarrassing song you know all the words to?", target: "any" },
+        { text: "What is one thing you'd never want your search history leaked about?", target: "any" },
+        { text: "What is the most dramatic thing you have done over something small?", target: "any" },
+        { text: "What is your biggest green flag in dating or friendship?", target: "any" },
+        { text: "What is your biggest red flag in dating or friendship?", target: "any" },
+        { text: "Which male player here gives the best first impression?", target: "any", note: "Choose one." },
+        { text: "Which female player here seems most likely to win an argument?", target: "any", note: "Choose one." }
+      ],
+      mild: [
+        { text: "Do your best animal impression for 10 seconds.", target: "any" },
+        { text: "Talk in a dramatic movie trailer voice until your next turn.", target: "any" },
+        { text: "Give a sincere compliment to a player of the opposite gender.", target: "any", needsOpposite: true },
+        { text: "Strike your best model pose and hold it for 8 seconds.", target: "any" },
+        { text: "High-five every female player like you just won a championship.", target: "M" },
+        { text: "Choose a male player and rate his dance energy from 1 to 10.", target: "F", needsGender: "M" },
+        { text: "Do your most over-the-top villain laugh.", target: "any" },
+        { text: "Let the group choose a word you must use once before your next turn.", target: "any" }
+      ],
+      medium: [
+        { text: "Do a 15-second no-music dance battle against a player of your choice.", target: "any" },
+        { text: "Give your smoothest fake pickup line to a player of the opposite gender.", target: "any", needsOpposite: true },
+        { text: "Male player: deliver a dramatic compliment like you're in a romance movie.", target: "M" },
+        { text: "Female player: act like a celebrity being interviewed on the red carpet.", target: "F" },
+        { text: "Read the last text you sent out loud, but only the emojis if there are any.", target: "any" },
+        { text: "Choose another player to join you in a fake runway walk.", target: "any" },
+        { text: "Pretend you're a dating coach introducing yourself to the room.", target: "any" }
+      ],
+      spicy: [
+        { text: "Whisper your cheesiest pickup line to a player of the opposite gender.", target: "any", needsOpposite: true },
+        { text: "Choose the best-dressed player and give them a dramatic award speech.", target: "any" },
+        { text: "Male player: serenade any female player with two lines from a made-up song.", target: "M", needsGender: "F" },
+        { text: "Female player: pick a male player and give him a fake makeover review.", target: "F", needsGender: "M" },
+        { text: "Reenact your most chaotic first-date energy for 15 seconds.", target: "any" },
+        { text: "Do your boldest slow-motion entrance across the room.", target: "any" },
+        { text: "Choose someone and give them an exaggerated compliment like a pageant host.", target: "any" }
+      ],
+      extra: [
+        { text: "Male player: perform your most dramatic fake proposal speech to a female player.", target: "M", needsGender: "F" },
+        { text: "Female player: give your fiercest reality-show elimination speech to a male player.", target: "F", needsGender: "M" },
+        { text: "Freestyle a ridiculous love song about the person to your left.", target: "any" },
+        { text: "Act like a telenovela star who just discovered a shocking secret.", target: "any" },
+        { text: "Choose two players and cast them in a fake romance movie trailer.", target: "any" },
+        { text: "Deliver a 20-second victory speech like you just won hottest player in the room.", target: "any" },
+        { text: "Do a dramatic red-carpet interview where you answer as if you're wildly famous.", target: "any" }
+      ]
+    };
+
+    let currentPlayers = [];
+    let currentPlayerIndex = -1;
+    let currentPlayer = null;
+    let lastCategory = null;
+    let usedByCategory = {
+      truth: [],
+      mild: [],
+      medium: [],
+      spicy: [],
+      extra: []
+    };
+
+    function defaultSettings() {
+      return {
+        players: [
+          { name: "", gender: "M" },
+          { name: "", gender: "F" }
+        ],
+        smartMode: true
+      };
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultSettings();
+        const parsed = JSON.parse(raw);
+        return {
+          players: Array.isArray(parsed.players) && parsed.players.length ? parsed.players.slice(0, MAX_PLAYERS) : defaultSettings().players,
+          smartMode: parsed.smartMode !== false
+        };
+      } catch (e) {
+        return defaultSettings();
+      }
+    }
+
+    function saveSettings() {
+      const settings = {
+        players: getPlayers(true),
+        smartMode: document.getElementById("smartModeToggle").checked
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      renderSavedPreview(settings.players);
+      updateModeBadge();
+    }
+
+    function renderSavedPreview(players) {
+      const holder = document.getElementById("savedPlayersPreview");
+      holder.innerHTML = "";
+      players
+        .filter(p => p.name && p.name.trim())
+        .forEach(p => {
+          const chip = document.createElement("div");
+          chip.className = "player-chip";
+          chip.textContent = `${p.name.trim()} (${p.gender})`;
+          holder.appendChild(chip);
+        });
+    }
+
+    function addPlayer(name = "", gender = "M") {
+      const container = document.getElementById("playersContainer");
+      if (container.children.length >= MAX_PLAYERS) return;
+
+      const row = document.createElement("div");
+      row.className = "player-row";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = `Player ${container.children.length + 1}`;
+      input.value = name;
+      input.oninput = () => { refreshPlaceholders(); saveSettings(); };
+
+      const select = document.createElement("select");
+      select.innerHTML = `
+        <option value="M">M</option>
+        <option value="F">F</option>
+      `;
+      select.value = gender;
+      select.onchange = saveSettings;
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "btn-danger";
+      remove.textContent = "−";
+      remove.onclick = () => {
+        if (document.getElementById("playersContainer").children.length > MIN_PLAYERS) {
+          row.remove();
+          refreshPlaceholders();
+          saveSettings();
+        }
+      };
+
+      row.appendChild(input);
+      row.appendChild(select);
+      row.appendChild(remove);
+      container.appendChild(row);
+
+      refreshPlaceholders();
+      updatePlayerCountBadge();
+      renderSavedPreview(getPlayers(true));
+    }
+
+    function refreshPlaceholders() {
+      const inputs = document.querySelectorAll("#playersContainer .player-row input");
+      inputs.forEach((input, i) => {
+        input.placeholder = `Player ${i + 1}`;
+      });
+      updatePlayerCountBadge();
+    }
+
+    function updatePlayerCountBadge() {
+      const count = document.getElementById("playersContainer").children.length;
+      document.getElementById("playerCountBadge").textContent = `${count} / ${MAX_PLAYERS}`;
+    }
+
+    function getPlayers(includeBlank = false) {
+      const rows = document.querySelectorAll("#playersContainer .player-row");
+      const all = Array.from(rows).map(row => ({
+        name: row.querySelector("input").value.trim(),
+        gender: row.querySelector("select").value
+      }));
+      return includeBlank ? all : all.filter(p => p.name.length > 0);
+    }
+
+    function startGame() {
+      currentPlayers = getPlayers();
+      if (currentPlayers.length < MIN_PLAYERS) {
+        alert("Please enter at least 2 player names.");
+        return;
+      }
+
+      saveSettings();
+      usedByCategory = { truth: [], mild: [], medium: [], spicy: [], extra: [] };
+      lastCategory = null;
+      currentPlayerIndex = -1;
+
+      document.getElementById("setupScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+      renderPlayerChips();
+      spinNextPlayer();
+    }
+
+    function renderPlayerChips() {
+      const wrap = document.getElementById("playersChips");
+      wrap.innerHTML = "";
+      currentPlayers.forEach(p => {
+        const chip = document.createElement("div");
+        chip.className = "player-chip";
+        chip.textContent = `${p.name} (${p.gender})`;
+        wrap.appendChild(chip);
+      });
+    }
+
+    function updateModeBadge() {
+      const badge = document.getElementById("modeBadge");
+      const on = document.getElementById("smartModeToggle").checked;
+      if (badge) badge.textContent = on ? "Smart Mode On" : "Smart Mode Off";
+    }
+
+    function spinNextPlayer() {
+      if (!currentPlayers.length) return;
+      const spinNameEl = document.getElementById("currentPlayer");
+      const spinGenderEl = document.getElementById("currentGender");
+      const promptCard = document.getElementById("promptCard");
+      promptCard.classList.add("hidden");
+
+      let ticks = 0;
+      const totalTicks = 12 + Math.floor(Math.random() * 8);
+      const names = currentPlayers;
+
+      const interval = setInterval(() => {
+        const temp = names[Math.floor(Math.random() * names.length)];
+        spinNameEl.textContent = temp.name;
+        spinGenderEl.textContent = temp.gender === "M" ? "Male Player" : "Female Player";
+        ticks++;
+        if (ticks >= totalTicks) {
+          clearInterval(interval);
+          currentPlayerIndex = (currentPlayerIndex + 1) % currentPlayers.length;
+          currentPlayer = currentPlayers[currentPlayerIndex];
+          spinNameEl.textContent = currentPlayer.name;
+          spinGenderEl.textContent = currentPlayer.gender === "M" ? "Male Player" : "Female Player";
+          haptic();
+        }
+      }, 70);
+    }
+
+    function backToSetup() {
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("setupScreen").classList.remove("hidden");
+    }
+
+    function resetGame() {
+      if (!confirm("End the current game?")) return;
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("setupScreen").classList.remove("hidden");
+      document.getElementById("promptCard").classList.add("hidden");
+      currentPlayers = [];
+      currentPlayer = null;
+      currentPlayerIndex = -1;
+    }
+
+    function randomFromArray(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function getOppositeGender(gender) {
+      return gender === "M" ? "F" : "M";
+    }
+
+    function availablePlayersByGender(gender, excludeCurrent = true) {
+      return currentPlayers.filter(p => p.gender === gender && (!excludeCurrent || p.name !== currentPlayer.name));
+    }
+
+    function fillPromptTemplate(prompt) {
+      let text = prompt.text;
+      let note = prompt.note || "";
+
+      if (prompt.needsOpposite) {
+        const opposite = getOppositeGender(currentPlayer.gender);
+        const choices = availablePlayersByGender(opposite);
+        if (!choices.length) return null;
+        const selected = randomFromArray(choices);
+        note = note || `Target player: ${selected.name} (${selected.gender})`;
+      }
+
+      if (prompt.needsGender) {
+        const choices = availablePlayersByGender(prompt.needsGender);
+        if (!choices.length) return null;
+        const selected = randomFromArray(choices);
+        note = note || `Target player: ${selected.name} (${selected.gender})`;
+      }
+
+      return {
+        text,
+        note
+      };
+    }
+
+    function choosePrompt(category) {
+      const smartMode = document.getElementById("smartModeToggle").checked;
+      let pool = prompts[category] || [];
+
+      if (smartMode) {
+        pool = pool.filter(p => p.target === "any" || p.target === currentPlayer.gender);
+      } else {
+        pool = pool.filter(p => !p.target || p.target === "any");
+      }
+
+      pool = pool.filter(p => {
+        if (p.needsOpposite) {
+          return availablePlayersByGender(getOppositeGender(currentPlayer.gender)).length > 0;
+        }
+        if (p.needsGender) {
+          return availablePlayersByGender(p.needsGender).length > 0;
+        }
+        return true;
+      });
+
+      if (!pool.length) return null;
+
+      let availableIndexes = pool.map((_, idx) => idx).filter(i => !usedByCategory[category].includes(pool[i].text));
+      if (!availableIndexes.length) {
+        usedByCategory[category] = [];
+        availableIndexes = pool.map((_, idx) => idx);
+      }
+
+      const chosen = pool[randomFromArray(availableIndexes)];
+      usedByCategory[category].push(chosen.text);
+
+      const filled = fillPromptTemplate(chosen);
+      if (!filled) return choosePrompt(category);
+
+      return {
+        title: category === "truth" ? "Truth" :
+               category === "mild" ? "Mild Dare" :
+               category === "medium" ? "Medium Dare" :
+               category === "spicy" ? "Spicy Dare" : "Extra Spicy",
+        text: filled.text,
+        note: filled.note
+      };
+    }
+
+    function showPrompt(category) {
+      if (!currentPlayer) {
+        alert("Spin for a player first.");
+        return;
+      }
+      lastCategory = category;
+      const prompt = choosePrompt(category);
+      if (!prompt) {
+        alert("No prompt available for that choice with the current player mix.");
+        return;
+      }
+
+      document.getElementById("promptType").textContent = prompt.title;
+      document.getElementById("promptText").textContent = prompt.text;
+      document.getElementById("promptNote").textContent = prompt.note || "";
+      document.getElementById("promptCard").classList.remove("hidden");
+      haptic();
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }
+
+    function repeatCategory() {
+      if (!lastCategory) return;
+      showPrompt(lastCategory);
+    }
+
+    function haptic() {
+      if (navigator.vibrate) navigator.vibrate(18);
+    }
+
+    function init() {
+      const saved = loadSettings();
+      const container = document.getElementById("playersContainer");
+      container.innerHTML = "";
+
+      const players = saved.players.length >= MIN_PLAYERS ? saved.players : defaultSettings().players;
+      players.slice(0, MAX_PLAYERS).forEach(p => addPlayer(p.name || "", p.gender || "M"));
+
+      document.getElementById("smartModeToggle").checked = saved.smartMode !== false;
+      updatePlayerCountBadge();
+      renderSavedPreview(getPlayers(true));
+      updateModeBadge();
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
